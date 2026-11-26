@@ -76,7 +76,7 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         email=user_data.email,
         full_name=user_data.full_name,
         hashed_password=get_password_hash(user_data.password),
-        role=user_data.role or UserRole.EMPLOYEE,
+        role=UserRole.EMPLOYEE,
         department=user_data.department,
     )
     db.add(user)

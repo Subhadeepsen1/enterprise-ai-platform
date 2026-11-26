@@ -44,7 +44,7 @@ async def list_workflows(
     result = await db.execute(query)
     workflows = result.scalars().all()
     
-    return {"items": workflows, "page": page, "page_size": page_size}
+    return {"items": workflows, "page": page, "page_size": page_size, "total": len(workflows)}
 
 
 @router.get("/{workflow_id}", response_model=WorkflowResponse, summary="Get Workflow")

@@ -47,7 +47,7 @@ async def get_overview(
         .where(*doc_filter)
         .group_by(Document.document_type)
     )
-    docs_by_type = {str(row[0]): row[1] for row in type_counts_result.fetchall()}
+    docs_by_type = {row[0].value if hasattr(row[0], 'value') else str(row[0]): row[1] for row in type_counts_result.fetchall()}
     
     # Documents by status
     status_counts_result = await db.execute(
@@ -55,14 +55,14 @@ async def get_overview(
         .where(*doc_filter)
         .group_by(Document.status)
     )
-    docs_by_status = {str(row[0]): row[1] for row in status_counts_result.fetchall()}
+    docs_by_status = {row[0].value if hasattr(row[0], 'value') else str(row[0]): row[1] for row in status_counts_result.fetchall()}
     
     # Workflow stats
     wf_result = await db.execute(
         select(WorkflowExecution.status, func.count(WorkflowExecution.id))
         .group_by(WorkflowExecution.status)
     )
-    workflows_by_status = {str(row[0]): row[1] for row in wf_result.fetchall()}
+    workflows_by_status = {row[0].value if hasattr(row[0], 'value') else str(row[0]): row[1] for row in wf_result.fetchall()}
     
     # Average confidence score
     avg_confidence = (await db.execute(
@@ -181,8 +181,8 @@ async def get_recent_activity(
             {
                 "id": d.id,
                 "filename": d.original_filename,
-                "document_type": str(d.document_type),
-                "status": str(d.status),
+                "document_type": d.document_type.value if hasattr(d.document_type, 'value') else str(d.document_type),
+                "status": d.status.value if hasattr(d.status, 'value') else str(d.status),
                 "risk_score": d.risk_score,
                 "risk_level": d.risk_level,
                 "confidence_score": d.confidence_score,

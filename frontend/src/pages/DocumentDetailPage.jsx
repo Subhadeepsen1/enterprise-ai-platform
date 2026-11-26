@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Shield, FileText, Calendar, DollarSign, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
 import { getDocument, getWorkflowByDoc, updateWorkflow } from '../services/api'
 import { useAuthStore } from '../store/authStore'
 import toast from 'react-hot-toast'

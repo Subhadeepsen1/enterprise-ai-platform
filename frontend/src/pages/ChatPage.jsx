@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import toast from 'react-hot-toast'
-import { Send, Plus, MessageSquare, Bot, User, BookOpen } from 'lucide-react'
-import { createChatSession, listChatSessions, sendMessage, getMessages } from '../services/api'
+import { Send, Plus, MessageSquare, Bot, BookOpen, Filter } from 'lucide-react'
+import { createChatSession, listChatSessions, sendMessage, getMessages, listDocuments } from '../services/api'
 
 export default function ChatPage() {
   const [sessions, setSessions] = useState([])
@@ -9,10 +9,13 @@ export default function ChatPage() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [documents, setDocuments] = useState([])
+  const [selectedDocIds, setSelectedDocIds] = useState([])
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
     listChatSessions().then(r => setSessions(r.data.sessions)).catch(console.error)
+    listDocuments({ page: 1, page_size: 100 }).then(r => setDocuments(r.data.items)).catch(console.error)
   }, [])
 
   useEffect(() => {
@@ -43,7 +46,9 @@ export default function ChatPage() {
     setMessages(p => [...p, { id: Date.now(), role: 'user', content: text }])
     setSending(true)
     try {
-      const { data } = await sendMessage(activeSession.id, { message: text })
+      const payload = { message: text }
+      if (selectedDocIds.length > 0) payload.document_ids = selectedDocIds
+      const { data } = await sendMessage(activeSession.id, payload)
       setMessages(p => [...p, {
         id: data.message_id, role: 'assistant',
         content: data.answer, sources: data.sources
@@ -56,6 +61,10 @@ export default function ChatPage() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() }
   }
 
+  const toggleDoc = (id) => {
+    setSelectedDocIds(prev => prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id])
+  }
+
   return (
     <div style={{ display: 'flex', height: 'calc(100vh - 64px)', margin: '-28px -32px', overflow: 'hidden' }}>
       {/* Sessions sidebar */}
@@ -64,6 +73,28 @@ export default function ChatPage() {
           onClick={newSession}>
           <Plus size={15} /> New Chat
         </button>
+
+        {/* Document filter */}
+        {documents.length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0 6px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Filter size={10} /> Search Scope
+            </div>
+            <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {documents.slice(0, 20).map(doc => (
+                <label key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 6px', borderRadius: 6, cursor: 'pointer', fontSize: 11, color: selectedDocIds.includes(doc.id) ? 'var(--accent-light)' : 'var(--text-secondary)', background: selectedDocIds.includes(doc.id) ? 'var(--accent-glow)' : 'transparent' }}>
+                  <input type="checkbox" checked={selectedDocIds.includes(doc.id)} onChange={() => toggleDoc(doc.id)} style={{ accentColor: 'var(--accent)' }} />
+                  <span className="truncate">{doc.original_filename}</span>
+                </label>
+              ))}
+            </div>
+            {selectedDocIds.length > 0 && (
+              <button className="btn btn-sm btn-secondary w-full" style={{ marginTop: 4, fontSize: 10, justifyContent: 'center' }}
+                onClick={() => setSelectedDocIds([])}>Clear filter ({selectedDocIds.length})</button>
+            )}
+          </div>
+        )}
+
         <div style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0 8px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Conversations</div>
         {sessions.map(s => (
           <button key={s.id} className={`nav-item ${activeSession?.id === s.id ? 'active' : ''}`}
@@ -96,6 +127,11 @@ export default function ChatPage() {
                 <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
                   <Bot size={40} style={{ margin: '0 auto 12px', display: 'block', opacity: 0.4 }} />
                   <p>Ask anything about your company documents...</p>
+                  {selectedDocIds.length > 0 && (
+                    <p style={{ fontSize: 11, marginTop: 8, color: 'var(--accent-light)' }}>
+                      🔍 Searching within {selectedDocIds.length} selected document{selectedDocIds.length > 1 ? 's' : ''}
+                    </p>
+                  )}
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
                     {['What are the payment terms?', 'Summarize contract risks', 'List all vendor names'].map(q => (
                       <button key={q} className="btn btn-secondary btn-sm" onClick={() => setInput(q)}>{q}</button>

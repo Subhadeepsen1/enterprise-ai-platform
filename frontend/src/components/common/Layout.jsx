@@ -2,7 +2,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import {
   LayoutDashboard, FileText, GitBranch, MessageSquare,
-  BarChart3, Users, LogOut, Zap, Shield, Activity
+  BarChart3, Users, LogOut, Activity
 } from 'lucide-react'
 
 const navItems = [

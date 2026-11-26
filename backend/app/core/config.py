@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
 
 
 class Settings(BaseSettings):
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Enterprise AI Workflow Intelligence Platform"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
+    SEED_DEMO_USERS: bool = False
 
     # Security
     SECRET_KEY: str = "change-this-super-secret-key-in-production-32chars"
@@ -29,7 +31,7 @@ class Settings(BaseSettings):
 
     # AI Models
     GROQ_API_KEY: str = "your-groq-api-key"
-    GROQ_MODEL: str = "llama3-8b-8192"
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     # Vector DB
@@ -45,6 +47,17 @@ class Settings(BaseSettings):
 
     # Logging
     LOG_LEVEL: str = "INFO"
+
+    @field_validator("ALLOWED_ORIGINS", mode="before")
+    @classmethod
+    def parse_allowed_origins(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if value.startswith("["):
+                import json
+                return json.loads(value)
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
 
     @property
     def max_file_size_bytes(self) -> int:

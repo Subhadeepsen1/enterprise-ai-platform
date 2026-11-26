@@ -1,18 +1,43 @@
 import { useEffect, useState } from 'react'
-import { listUsers } from '../services/api'
-import { Users, Shield, CheckCircle, XCircle } from 'lucide-react'
+import { listUsers, deactivateUser, activateUser } from '../services/api'
+import { useAuthStore } from '../store/authStore'
+import { Shield, CheckCircle, XCircle, Power } from 'lucide-react'
 import { format } from 'date-fns'
+import toast from 'react-hot-toast'
 
 export default function UsersPage() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
+  const { user: currentUser } = useAuthStore()
 
-  useEffect(() => {
+  const loadUsers = () => {
+    setLoading(true)
     listUsers()
       .then(r => setUsers(r.data.users))
       .catch(console.error)
       .finally(() => setLoading(false))
-  }, [])
+  }
+
+  useEffect(() => { loadUsers() }, [])
+
+  const toggleActive = async (u) => {
+    if (u.id === currentUser?.id) {
+      toast.error("Can't change your own status")
+      return
+    }
+    try {
+      if (u.is_active) {
+        await deactivateUser(u.id)
+        toast.success(`${u.username} deactivated`)
+      } else {
+        await activateUser(u.id)
+        toast.success(`${u.username} activated`)
+      }
+      loadUsers()
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Action failed')
+    }
+  }
 
   return (
     <div className="fade-in">
@@ -32,11 +57,12 @@ export default function UsersPage() {
                 <th>Status</th>
                 <th>Registered</th>
                 <th>Last Login</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40 }}><div className="spinner" style={{ margin: '0 auto' }} /></td></tr>
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40 }}><div className="spinner" style={{ margin: '0 auto' }} /></td></tr>
               ) : users.map(u => (
                 <tr key={u.id}>
                   <td>
@@ -62,6 +88,18 @@ export default function UsersPage() {
                   </td>
                   <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{format(new Date(u.created_at), 'MMM d, yyyy')}</td>
                   <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.last_login ? format(new Date(u.last_login), 'MMM d, yyyy HH:mm') : 'Never'}</td>
+                  <td>
+                    {u.id !== currentUser?.id && (
+                      <button
+                        className="btn-icon"
+                        title={u.is_active ? 'Deactivate' : 'Activate'}
+                        onClick={() => toggleActive(u)}
+                        style={{ color: u.is_active ? 'var(--danger)' : 'var(--success)' }}
+                      >
+                        <Power size={14} />
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

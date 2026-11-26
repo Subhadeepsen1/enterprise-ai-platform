@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
-import { FileText, GitBranch, AlertTriangle, CheckCircle, TrendingUp, Clock, Zap, Shield } from 'lucide-react'
+import { FileText, GitBranch, TrendingUp, Clock } from 'lucide-react'
 import { getAnalyticsOverview, getAnalyticsTrends, getRecentActivity } from '../services/api'
-import { format } from 'date-fns'
-
-const RISK_COLORS = { low: '#10b981', medium: '#f59e0b', high: '#f97316', critical: '#ef4444' }
 const DOC_TYPE_COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444']
 
 function getRiskBadge(level) {

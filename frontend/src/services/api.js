@@ -1,8 +1,22 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: '/api',
-  timeout: 60000,
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  timeout: 300000,
+})
+
+// Request interceptor — attach auth token from persisted store
+api.interceptors.request.use((config) => {
+  if (!config.headers.Authorization) {
+    try {
+      const stored = JSON.parse(localStorage.getItem('enterprise-ai-auth') || '{}')
+      const token = stored?.state?.token
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    } catch { /* ignore parse errors */ }
+  }
+  return config
 })
 
 // Response interceptor — handle 401
@@ -51,5 +65,7 @@ export const getMessages = (sessionId) => api.get(`/chat/sessions/${sessionId}/m
 // Users
 export const listUsers = () => api.get('/users/')
 export const getMe = () => api.get('/auth/me')
+export const deactivateUser = (id) => api.patch(`/users/${id}/deactivate`)
+export const activateUser = (id) => api.patch(`/users/${id}/activate`)
 
 export default api

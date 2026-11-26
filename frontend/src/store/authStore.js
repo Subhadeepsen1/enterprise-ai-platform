@@ -4,7 +4,7 @@ import api from '../services/api'
 
 export const useAuthStore = create(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       token: null,
       loading: false,
@@ -13,10 +13,10 @@ export const useAuthStore = create(
       login: async (username, password) => {
         set({ loading: true, error: null })
         try {
-          const form = new FormData()
+          const form = new URLSearchParams()
           form.append('username', username)
           form.append('password', password)
-          const { data } = await api.post('/auth/login', form, {
+          const { data } = await api.post('/auth/login', form.toString(), {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           })
           api.defaults.headers.common['Authorization'] = `Bearer ${data.access_token}`
@@ -31,6 +31,7 @@ export const useAuthStore = create(
       logout: () => {
         delete api.defaults.headers.common['Authorization']
         set({ user: null, token: null, error: null })
+        window.location.href = '/login'
       },
 
       clearError: () => set({ error: null }),

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
-import { getAnalyticsOverview, getAnalyticsTrends, getRiskDistribution } from '../services/api'
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts'
+import { getAnalyticsTrends, getRiskDistribution } from '../services/api'
 import { TrendingUp, ShieldAlert, BarChart3 } from 'lucide-react'
 
 export default function AnalyticsPage() {
@@ -61,7 +61,9 @@ export default function AnalyticsPage() {
               <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} />
               <YAxis stroke="var(--text-muted)" fontSize={11} />
               <Tooltip cursor={{ fill: 'var(--bg-surface)' }} contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)' }} />
-              <Bar dataKey="value" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                {riskDist.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

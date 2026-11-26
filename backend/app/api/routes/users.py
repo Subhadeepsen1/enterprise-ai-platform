@@ -58,3 +58,19 @@ async def deactivate_user(
     user.is_active = False
     await db.commit()
     return {"message": f"User {user.username} deactivated"}
+
+
+@router.patch("/{user_id}/activate", summary="Activate User (Admin)")
+async def activate_user(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Activate a user account (Admin only)."""
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.is_active = True
+    await db.commit()
+    return {"message": f"User {user.username} activated"}

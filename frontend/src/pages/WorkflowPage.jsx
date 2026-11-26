@@ -1,30 +1,36 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, XCircle, Clock, AlertTriangle, Shield, ArrowRight } from 'lucide-react'
+import { CheckCircle, XCircle, ArrowRight } from 'lucide-react'
 import { listWorkflows, updateWorkflow } from '../services/api'
 import { useAuthStore } from '../store/authStore'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
 
 const STATUS_COLORS = { pending: 'badge-gray', in_review: 'badge-blue', approved: 'badge-green', rejected: 'badge-red', escalated: 'badge-amber', on_hold: 'badge-amber' }
+const PAGE_SIZE = 12
 
 export default function WorkflowPage() {
   const [workflows, setWorkflows] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('')
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
   const { user } = useAuthStore()
   const navigate = useNavigate()
   const canApprove = user?.role === 'admin' || user?.role === 'manager'
 
-  const loadData = () => {
+  const loadData = useCallback(() => {
     setLoading(true)
-    listWorkflows({ status: filter || undefined })
-      .then(r => setWorkflows(r.data.items))
+    listWorkflows({ status: filter || undefined, page, page_size: PAGE_SIZE })
+      .then(r => {
+        setWorkflows(r.data.items)
+        setTotal(r.data.total || r.data.items.length)
+      })
       .catch(() => toast.error('Failed to load workflows'))
       .finally(() => setLoading(false))
-  }
+  }, [filter, page])
 
-  useEffect(() => { loadData() }, [filter])
+  useEffect(() => { loadData() }, [loadData])
 
   const handleAction = async (id, status, e) => {
     e.stopPropagation()
@@ -42,7 +48,7 @@ export default function WorkflowPage() {
           <h1>Workflow Automation</h1>
           <p>Manage document approvals and AI recommendations</p>
         </div>
-        <select className="form-select" style={{ width: 160 }} value={filter} onChange={e => setFilter(e.target.value)}>
+        <select className="form-select" style={{ width: 160 }} value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }}>
           <option value="">All Statuses</option>
           <option value="pending">Pending</option>
           <option value="in_review">In Review</option>
@@ -89,7 +95,7 @@ export default function WorkflowPage() {
             {wf.missing_fields?.length > 0 && (
               <div className="mb-4">
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Missing Fields</div>
-                <div className="flex gap-1 flex-wrap">
+                <div className="flex gap-1" style={{ flexWrap: 'wrap' }}>
                   {wf.missing_fields.map((f, i) => <span key={i} className="badge badge-amber">{f}</span>)}
                 </div>
               </div>
@@ -111,6 +117,17 @@ export default function WorkflowPage() {
           </div>
         ))}
       </div>
+
+      {/* Pagination */}
+      {total > PAGE_SIZE && (
+        <div className="flex items-center justify-between" style={{ marginTop: 16 }}>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}</span>
+          <div className="flex gap-2">
+            <button className="btn btn-sm btn-secondary" onClick={() => setPage(p => p - 1)} disabled={page === 1}>← Prev</button>
+            <button className="btn btn-sm btn-secondary" onClick={() => setPage(p => p + 1)} disabled={page * PAGE_SIZE >= total}>Next →</button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

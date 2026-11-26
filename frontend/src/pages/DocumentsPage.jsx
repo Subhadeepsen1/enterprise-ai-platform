@@ -2,13 +2,12 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
-import { Upload, Filter, Search, Trash2, Eye, RefreshCw } from 'lucide-react'
+import { Search, Trash2, Eye, RefreshCw } from 'lucide-react'
 import { listDocuments, uploadDocument, deleteDocument } from '../services/api'
 import { format } from 'date-fns'
 
 const DOC_TYPE_EMOJI = { invoice: '🧾', contract: '📜', report: '📊', policy: '📋', purchase_order: '🛒', unknown: '📄' }
 const STATUS_BADGE = { processed: 'badge-green', processing: 'badge-blue', uploaded: 'badge-gray', failed: 'badge-red', archived: 'badge-gray' }
-const RISK_BADGE = { low: 'badge-green', medium: 'badge-amber', high: 'badge-red', critical: 'badge-red' }
 
 export default function DocumentsPage() {
   const [docs, setDocs] = useState([])

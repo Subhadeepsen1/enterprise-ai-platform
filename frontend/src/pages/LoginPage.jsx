@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuthStore } from '../store/authStore'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 export default function LoginPage() {
@@ -15,7 +15,7 @@ export default function LoginPage() {
       toast.success('Welcome back!')
       navigate('/dashboard')
     } else {
-      toast.error(error || 'Login failed')
+      toast.error(useAuthStore.getState().error || 'Login failed')
     }
   }
 
@@ -67,7 +67,12 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', marginTop: 24, fontSize: 12, color: 'var(--text-muted)' }}>
+        <p style={{ textAlign: 'center', marginTop: 20, fontSize: 13 }}>
+          Don't have an account?{' '}
+          <Link to="/register" style={{ color: 'var(--accent-light)', fontWeight: 600 }}>Create Account</Link>
+        </p>
+
+        <p style={{ textAlign: 'center', marginTop: 12, fontSize: 12, color: 'var(--text-muted)' }}>
           Secured with JWT · Role-based access control
         </p>
       </div>

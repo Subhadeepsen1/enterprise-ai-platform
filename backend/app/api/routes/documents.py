@@ -249,7 +249,10 @@ async def delete_document(
     # Remove file
     if os.path.exists(doc.file_path):
         os.remove(doc.file_path)
-    
+
+    workflow = await db.scalar(select(WorkflowExecution).where(WorkflowExecution.document_id == document_id))
+    if workflow:
+        await db.delete(workflow)
     await db.delete(doc)
     await db.commit()
     
