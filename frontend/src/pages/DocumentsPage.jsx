@@ -2,12 +2,37 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
-import { Search, Trash2, Eye, RefreshCw } from 'lucide-react'
+import {
+  Search, Trash2, Eye, RefreshCw, UploadCloud, FolderOpen,
+  FileText, Receipt, ScrollText, BarChart3, ClipboardList,
+  ShoppingCart, Sparkles, ShieldAlert, Database, GitBranch, Loader2
+} from 'lucide-react'
 import { listDocuments, uploadDocument, deleteDocument } from '../services/api'
 import { format } from 'date-fns'
 
-const DOC_TYPE_EMOJI = { invoice: '🧾', contract: '📜', report: '📊', policy: '📋', purchase_order: '🛒', unknown: '📄' }
 const STATUS_BADGE = { processed: 'badge-green', processing: 'badge-blue', uploaded: 'badge-gray', failed: 'badge-red', archived: 'badge-gray' }
+
+function getDocIcon(type) {
+  const icons = {
+    invoice: Receipt,
+    contract: ScrollText,
+    report: BarChart3,
+    policy: ClipboardList,
+    purchase_order: ShoppingCart,
+  }
+  const Icon = icons[type] || FileText
+  return <Icon size={16} style={{ color: 'var(--accent-light)' }} />
+}
+
+const PIPELINE_STEPS = [
+  { label: 'Upload', Icon: UploadCloud },
+  { label: 'Extract Text', Icon: FileText },
+  { label: 'Classify', Icon: Sparkles },
+  { label: 'Entities', Icon: Search },
+  { label: 'Risk Analysis', Icon: ShieldAlert },
+  { label: 'Vector Index', Icon: Database },
+  { label: 'Workflow', Icon: GitBranch },
+]
 
 export default function DocumentsPage() {
   const [docs, setDocs] = useState([])
@@ -77,15 +102,17 @@ export default function DocumentsPage() {
       </div>
 
       {/* Dropzone */}
-      <div {...getRootProps()} className={`dropzone mb-6 ${isDragActive ? 'active' : ''} ${uploading ? 'active' : ''}`}>
+      <div {...getRootProps()} className={`dropzone mb-6 ${isDragActive || uploading ? 'active' : ''}`}>
         <input {...getInputProps()} id="file-upload-input" />
-        <div className="dz-icon">{uploading ? '⚙️' : isDragActive ? '📂' : '📤'}</div>
+        <div className="dz-icon">
+          {uploading ? <Loader2 size={24} className="spinner" style={{ border: 'none' }} /> : isDragActive ? <FolderOpen size={24} /> : <UploadCloud size={24} />}
+        </div>
         {uploading ? (
           <>
             <h3>Processing Document...</h3>
             <p>AI pipeline: Extract → Classify → Analyze → Index</p>
-            <div style={{ width: '60%', margin: '16px auto 0', height: 6, background: 'var(--bg-surface)', borderRadius: 3, overflow: 'hidden' }}>
-              <div style={{ width: `${uploadProgress}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent), var(--accent2))', borderRadius: 3, transition: 'width 0.3s ease' }} />
+            <div style={{ width: '55%', maxWidth: 360, margin: '16px auto 0', height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 99, overflow: 'hidden' }}>
+              <div style={{ width: `${uploadProgress}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent), var(--accent2))', borderRadius: 99, transition: 'width 0.3s ease' }} />
             </div>
             <p style={{ marginTop: 8 }}>{uploadProgress}%</p>
           </>
@@ -99,19 +126,22 @@ export default function DocumentsPage() {
 
       {/* Pipeline indicator */}
       <div className="pipeline-steps mb-6">
-        {['📤 Upload', '📝 Extract Text', '🔍 Classify', '🧬 Extract Entities', '⚠️ Risk Analysis', '🗂️ Vector Index', '⚡ Workflow'].map((s, i) => (
-          <div key={i} className="pipeline-step">{s}</div>
+        {PIPELINE_STEPS.map(({ label, Icon }, i) => (
+          <div key={i} className="pipeline-step">
+            <Icon size={12} style={{ color: 'var(--accent-light)' }} />
+            {label}
+          </div>
         ))}
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-3 mb-4">
-        <div style={{ position: 'relative', flex: 1, maxWidth: 300 }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+        <div style={{ position: 'relative', flex: 1, maxWidth: 320 }}>
+          <Search size={14} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input className="form-input" placeholder="Search documents..." value={search}
-            onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 32 }} />
+            onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 34 }} />
         </div>
-        <select className="form-select" style={{ width: 160 }} value={filterType}
+        <select className="form-select" style={{ width: 170 }} value={filterType}
           onChange={e => { setFilterType(e.target.value); setPage(1) }}>
           <option value="">All Types</option>
           {['invoice', 'contract', 'report', 'policy', 'purchase_order'].map(t => (
@@ -134,12 +164,14 @@ export default function DocumentsPage() {
             {loading ? (
               <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40 }}><div className="spinner" style={{ margin: '0 auto' }} /></td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={7}><div className="empty-state"><div className="empty-icon">📄</div><p>No documents found. Upload one above!</p></div></td></tr>
+              <tr><td colSpan={7}><div className="empty-state"><div className="empty-icon"><FileText size={36} /></div><p>No documents found. Upload one above!</p></div></td></tr>
             ) : filtered.map(doc => (
               <tr key={doc.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/documents/${doc.id}`)}>
                 <td>
-                  <div className="flex items-center gap-2">
-                    <span style={{ fontSize: 18 }}>{DOC_TYPE_EMOJI[doc.document_type] || '📄'}</span>
+                  <div className="flex items-center gap-3">
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(99,102,241,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      {getDocIcon(doc.document_type)}
+                    </div>
                     <div>
                       <div className="truncate" style={{ maxWidth: 240, fontWeight: 500 }}>{doc.original_filename}</div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{(doc.file_size / 1024).toFixed(1)} KB</div>
@@ -154,7 +186,7 @@ export default function DocumentsPage() {
                       <div className="risk-bar">
                         <div className={`risk-fill risk-${doc.risk_level || 'low'}`} style={{ width: `${doc.risk_score}%` }} />
                       </div>
-                      <span style={{ fontSize: 11, minWidth: 28 }}>{doc.risk_score?.toFixed(0)}</span>
+                      <span style={{ fontSize: 11.5, minWidth: 26 }}>{doc.risk_score?.toFixed(0)}</span>
                     </div>
                   )}
                 </td>

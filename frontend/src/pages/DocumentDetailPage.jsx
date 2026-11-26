@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import {
+  ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle,
+  Sparkles, Tags, Zap, Calendar, DollarSign
+} from 'lucide-react'
 import { getDocument, getWorkflowByDoc, updateWorkflow } from '../services/api'
 import { useAuthStore } from '../store/authStore'
 import toast from 'react-hot-toast'
@@ -34,7 +37,7 @@ export default function DocumentDetailPage() {
     finally { setApproving(false) }
   }
 
-  if (loading) return <div className="loading-overlay"><div className="spinner" style={{ width: 40, height: 40 }} /></div>
+  if (loading) return <div className="loading-overlay"><div className="spinner" style={{ width: 36, height: 36 }} /></div>
   if (!doc) return <div className="empty-state"><p>Document not found</p></div>
 
   const e = doc.extracted_entities || {}
@@ -45,7 +48,7 @@ export default function DocumentDetailPage() {
       <div className="flex items-center gap-3 mb-6">
         <button className="btn-icon" onClick={() => navigate('/documents')}><ArrowLeft size={16} /></button>
         <div>
-          <h2 style={{ fontSize: '1.4rem', margin: 0 }}>{doc.original_filename}</h2>
+          <h2 style={{ fontSize: '1.35rem', margin: 0 }}>{doc.original_filename}</h2>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{doc.mime_type} · {(doc.file_size / 1024).toFixed(1)} KB</div>
         </div>
         <div className="flex gap-2" style={{ marginLeft: 'auto' }}>
@@ -59,20 +62,20 @@ export default function DocumentDetailPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* AI Summary */}
           <div className="card">
-            <div className="card-header"><div className="card-title">🤖 AI Summary</div></div>
-            <p style={{ fontSize: 13, lineHeight: 1.8 }}>{doc.summary || 'Processing...'}</p>
+            <div className="card-header"><div className="card-title"><Sparkles size={15} style={{ color: 'var(--accent-light)' }} /> AI Summary</div></div>
+            <p style={{ fontSize: 13.5, lineHeight: 1.75 }}>{doc.summary || 'Processing...'}</p>
             <div className="divider" />
-            <div className="flex gap-4">
+            <div className="flex gap-6">
               <div><div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Confidence</div><div style={{ fontWeight: 700, color: 'var(--success)' }}>{doc.confidence_score ? `${(doc.confidence_score * 100).toFixed(0)}%` : '—'}</div></div>
               <div><div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Risk Score</div><div style={{ fontWeight: 700, color: doc.risk_score > 60 ? 'var(--danger)' : 'var(--warning)' }}>{doc.risk_score?.toFixed(0) || '—'}/100</div></div>
-              <div><div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Indexed</div><div style={{ fontWeight: 700, color: doc.is_indexed ? 'var(--success)' : 'var(--text-muted)' }}>{doc.is_indexed ? '✓ Yes' : '✗ No'}</div></div>
+              <div><div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Indexed</div><div style={{ fontWeight: 700, color: doc.is_indexed ? 'var(--success)' : 'var(--text-muted)' }}>{doc.is_indexed ? 'Yes' : 'No'}</div></div>
             </div>
           </div>
 
           {/* Extracted Entities */}
           <div className="card">
-            <div className="card-header"><div className="card-title">🧬 Extracted Entities</div></div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="card-header"><div className="card-title"><Tags size={15} style={{ color: 'var(--accent2)' }} /> Extracted Entities</div></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
                 { label: 'Invoice #', val: e.invoice_number },
                 { label: 'Vendor', val: e.vendor_name },
@@ -81,23 +84,23 @@ export default function DocumentDetailPage() {
                 { label: 'Contract Term', val: e.contract_term },
                 { label: 'PO Number', val: e.po_number },
               ].filter(f => f.val).map((field, i) => (
-                <div key={i} className="flex items-center justify-between" style={{ padding: '8px 12px', background: 'var(--bg-surface)', borderRadius: 8 }}>
+                <div key={i} className="flex items-center justify-between" style={{ padding: '9px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 9 }}>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{field.label}</span>
                   <span style={{ fontSize: 13, fontWeight: 600 }}>{field.val}</span>
                 </div>
               ))}
               {e.dates?.length > 0 && (
-                <div style={{ padding: '8px 12px', background: 'var(--bg-surface)', borderRadius: 8 }}>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>📅 Dates</div>
-                  <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+                <div style={{ padding: '9px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 9 }}>
+                  <div className="flex items-center gap-1" style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}><Calendar size={12} /> Dates</div>
+                  <div className="flex gap-2 flex-wrap">
                     {e.dates.map((d, i) => <span key={i} className="badge badge-blue">{d}</span>)}
                   </div>
                 </div>
               )}
               {e.amounts?.length > 0 && (
-                <div style={{ padding: '8px 12px', background: 'var(--bg-surface)', borderRadius: 8 }}>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>💰 Amounts</div>
-                  <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+                <div style={{ padding: '9px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 9 }}>
+                  <div className="flex items-center gap-1" style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}><DollarSign size={12} /> Amounts</div>
+                  <div className="flex gap-2 flex-wrap">
                     {e.amounts.map((a, i) => <span key={i} className="badge badge-green">{a}</span>)}
                   </div>
                 </div>
@@ -111,24 +114,24 @@ export default function DocumentDetailPage() {
           {/* Risk Analysis */}
           <div className="card">
             <div className="card-header">
-              <div className="card-title"><Shield size={14} /> Risk & Compliance</div>
+              <div className="card-title"><Shield size={15} style={{ color: 'var(--warning)' }} /> Risk & Compliance</div>
               {doc.risk_level && <span className={`badge ${RISK_BADGE[doc.risk_level]}`}>{doc.risk_level}</span>}
             </div>
             <div className="risk-meter mb-4">
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', minWidth: 60 }}>Risk Score</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', minWidth: 64 }}>Risk Score</div>
               <div className="risk-bar">
                 <div className={`risk-fill risk-${doc.risk_level || 'low'}`} style={{ width: `${doc.risk_score || 0}%` }} />
               </div>
-              <span style={{ fontWeight: 700 }}>{doc.risk_score?.toFixed(0) || 0}/100</span>
+              <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{doc.risk_score?.toFixed(0) || 0}/100</span>
             </div>
             {doc.risk_factors?.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {doc.risk_factors.map((f, i) => (
                   <div key={i} className={`action-item ${f.severity}`}>
-                    <AlertTriangle size={14} style={{ flexShrink: 0, color: f.severity === 'high' ? 'var(--danger)' : 'var(--warning)', marginTop: 1 }} />
+                    <AlertTriangle size={14} style={{ flexShrink: 0, color: f.severity === 'high' ? 'var(--danger)' : 'var(--warning)', marginTop: 2 }} />
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: 12 }}>{f.issue}</div>
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>→ {f.recommendation}</div>
+                      <div style={{ fontWeight: 600, fontSize: 12.5 }}>{f.issue}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>→ {f.recommendation}</div>
                     </div>
                   </div>
                 ))}
@@ -145,27 +148,27 @@ export default function DocumentDetailPage() {
           {workflow && (
             <div className="card">
               <div className="card-header">
-                <div className="card-title">⚡ Workflow Status</div>
+                <div className="card-title"><Zap size={15} style={{ color: 'var(--accent-light)' }} /> Workflow Status</div>
                 <span className={`badge badge-${workflow.status === 'approved' ? 'green' : workflow.status === 'rejected' ? 'red' : 'amber'}`}>
-                  {workflow.status}
+                  {workflow.status.replace('_', ' ')}
                 </span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ padding: '12px 14px', background: 'var(--bg-surface)', borderRadius: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ padding: '12px 14px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>AI Recommendation</div>
                   <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>{workflow.ai_recommendation?.replace('_', ' ')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>{workflow.recommendation_reason}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>{workflow.recommendation_reason}</div>
                 </div>
                 {workflow.missing_fields?.length > 0 && (
                   <div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>Missing Fields</div>
-                    <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+                    <div className="flex gap-2 flex-wrap">
                       {workflow.missing_fields.map((f, i) => <span key={i} className="badge badge-amber">{f}</span>)}
                     </div>
                   </div>
                 )}
                 {canApprove && !['approved', 'rejected'].includes(workflow.status) && (
-                  <div className="flex gap-2" style={{ marginTop: 8 }}>
+                  <div className="flex gap-2" style={{ marginTop: 6 }}>
                     <button id="btn-approve" className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }}
                       onClick={() => handleWorkflowAction('approved')} disabled={approving}>
                       <CheckCircle size={14} /> Approve

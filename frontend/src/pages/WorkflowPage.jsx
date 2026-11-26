@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle, XCircle, ArrowRight } from 'lucide-react'
+import { CheckCircle, XCircle, ArrowRight, GitBranch } from 'lucide-react'
 import { listWorkflows, updateWorkflow } from '../services/api'
 import { useAuthStore } from '../store/authStore'
 import { format } from 'date-fns'
@@ -48,7 +48,7 @@ export default function WorkflowPage() {
           <h1>Workflow Automation</h1>
           <p>Manage document approvals and AI recommendations</p>
         </div>
-        <select className="form-select" style={{ width: 160 }} value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }}>
+        <select className="form-select" style={{ width: 170 }} value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }}>
           <option value="">All Statuses</option>
           <option value="pending">Pending</option>
           <option value="in_review">In Review</option>
@@ -62,11 +62,11 @@ export default function WorkflowPage() {
           <div style={{ gridColumn: '1 / -1', padding: 60, textAlign: 'center' }}><div className="spinner" style={{ margin: '0 auto' }} /></div>
         ) : workflows.length === 0 ? (
           <div className="empty-state" style={{ gridColumn: '1 / -1' }}>
-            <div className="empty-icon">⚡</div>
+            <div className="empty-icon"><GitBranch size={36} /></div>
             <p>No workflows found.</p>
           </div>
         ) : workflows.map(wf => (
-          <div key={wf.id} className="workflow-card cursor-pointer" onClick={() => navigate(`/documents/${wf.document_id}`)} style={{ cursor: 'pointer' }}>
+          <div key={wf.id} className="workflow-card cursor-pointer" onClick={() => navigate(`/documents/${wf.document_id}`)}>
             <div className="workflow-header">
               <div>
                 <div className="workflow-title flex items-center gap-2">
@@ -77,16 +77,16 @@ export default function WorkflowPage() {
               <span className={`badge ${STATUS_COLORS[wf.status] || 'badge-gray'}`}>{wf.status.replace('_', ' ')}</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
-              <div className="flex justify-between items-center" style={{ fontSize: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
+              <div className="flex justify-between items-center" style={{ fontSize: 12.5 }}>
                 <span className="text-muted">AI Recommendation</span>
                 <span style={{ fontWeight: 600, textTransform: 'capitalize' }}>{wf.ai_recommendation?.replace('_', ' ')}</span>
               </div>
-              <div className="flex justify-between items-center" style={{ fontSize: 12 }}>
+              <div className="flex justify-between items-center" style={{ fontSize: 12.5 }}>
                 <span className="text-muted">Risk Score</span>
                 <span style={{ fontWeight: 600, color: wf.risk_score > 60 ? 'var(--danger)' : 'var(--warning)' }}>{wf.risk_score?.toFixed(0)}/100</span>
               </div>
-              <div className="flex justify-between items-center" style={{ fontSize: 12 }}>
+              <div className="flex justify-between items-center" style={{ fontSize: 12.5 }}>
                 <span className="text-muted">Confidence</span>
                 <span style={{ fontWeight: 600 }}>{wf.confidence ? `${(wf.confidence * 100).toFixed(0)}%` : '—'}</span>
               </div>
@@ -95,7 +95,7 @@ export default function WorkflowPage() {
             {wf.missing_fields?.length > 0 && (
               <div className="mb-4">
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Missing Fields</div>
-                <div className="flex gap-1" style={{ flexWrap: 'wrap' }}>
+                <div className="flex gap-1 flex-wrap">
                   {wf.missing_fields.map((f, i) => <span key={i} className="badge badge-amber">{f}</span>)}
                 </div>
               </div>
@@ -104,7 +104,7 @@ export default function WorkflowPage() {
             <div className="divider" style={{ margin: '12px 0' }} />
 
             <div className="flex justify-between items-center">
-              <span style={{ fontSize: 12, color: 'var(--accent-light)' }} className="flex items-center gap-1">
+              <span style={{ fontSize: 12, color: 'var(--accent-light)', fontWeight: 500 }} className="flex items-center gap-1">
                 View Details <ArrowRight size={12} />
               </span>
               {canApprove && !['approved', 'rejected'].includes(wf.status) && (

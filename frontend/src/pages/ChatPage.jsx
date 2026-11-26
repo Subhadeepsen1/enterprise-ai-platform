@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import toast from 'react-hot-toast'
-import { Send, Plus, MessageSquare, Bot, BookOpen, Filter } from 'lucide-react'
+import { Send, Plus, MessageSquare, Bot, User, BookOpen, Filter, Sparkles, FileText } from 'lucide-react'
 import { createChatSession, listChatSessions, sendMessage, getMessages, listDocuments } from '../services/api'
 
 export default function ChatPage() {
@@ -66,7 +66,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 64px)', margin: '-28px -32px', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: 'calc(100vh - 62px)', margin: '-28px -32px', overflow: 'hidden' }}>
       {/* Sessions sidebar */}
       <div className="chat-sidebar">
         <button id="btn-new-chat" className="btn btn-primary w-full" style={{ justifyContent: 'center', marginBottom: 12 }}
@@ -77,25 +77,25 @@ export default function ChatPage() {
         {/* Document filter */}
         {documents.length > 0 && (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0 6px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div style={{ fontSize: 10.5, color: 'var(--text-muted)', padding: '4px 0 6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5 }}>
               <Filter size={10} /> Search Scope
             </div>
             <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
               {documents.slice(0, 20).map(doc => (
-                <label key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 6px', borderRadius: 6, cursor: 'pointer', fontSize: 11, color: selectedDocIds.includes(doc.id) ? 'var(--accent-light)' : 'var(--text-secondary)', background: selectedDocIds.includes(doc.id) ? 'var(--accent-glow)' : 'transparent' }}>
+                <label key={doc.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 7, cursor: 'pointer', fontSize: 11.5, color: selectedDocIds.includes(doc.id) ? 'var(--accent-light)' : 'var(--text-secondary)', background: selectedDocIds.includes(doc.id) ? 'var(--accent-glow)' : 'transparent' }}>
                   <input type="checkbox" checked={selectedDocIds.includes(doc.id)} onChange={() => toggleDoc(doc.id)} style={{ accentColor: 'var(--accent)' }} />
                   <span className="truncate">{doc.original_filename}</span>
                 </label>
               ))}
             </div>
             {selectedDocIds.length > 0 && (
-              <button className="btn btn-sm btn-secondary w-full" style={{ marginTop: 4, fontSize: 10, justifyContent: 'center' }}
+              <button className="btn btn-sm btn-secondary w-full" style={{ marginTop: 4, fontSize: 10.5, justifyContent: 'center' }}
                 onClick={() => setSelectedDocIds([])}>Clear filter ({selectedDocIds.length})</button>
             )}
           </div>
         )}
 
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0 8px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Conversations</div>
+        <div style={{ fontSize: 10.5, color: 'var(--text-muted)', padding: '4px 0 8px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>Conversations</div>
         {sessions.map(s => (
           <button key={s.id} className={`nav-item ${activeSession?.id === s.id ? 'active' : ''}`}
             onClick={() => selectSession(s)} style={{ width: '100%' }}>
@@ -105,7 +105,7 @@ export default function ChatPage() {
         ))}
         {sessions.length === 0 && (
           <div style={{ textAlign: 'center', padding: '30px 10px', color: 'var(--text-muted)', fontSize: 12 }}>
-            <Bot size={32} style={{ margin: '0 auto 8px', display: 'block', opacity: 0.4 }} />
+            <Bot size={28} style={{ margin: '0 auto 8px', display: 'block', opacity: 0.4 }} />
             No conversations yet
           </div>
         )}
@@ -114,25 +114,27 @@ export default function ChatPage() {
       {/* Chat main */}
       <div className="chat-main">
         {!activeSession ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, color: 'var(--text-muted)' }}>
-            <div style={{ width: 80, height: 80, borderRadius: 20, background: 'linear-gradient(135deg, var(--accent), var(--accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🤖</div>
-            <h2 style={{ fontSize: '1.3rem', color: 'var(--text-primary)' }}>Enterprise RAG Assistant</h2>
-            <p style={{ textAlign: 'center', maxWidth: 400 }}>Ask questions about your uploaded documents. The AI retrieves context and provides cited answers.</p>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, color: 'var(--text-muted)', padding: 24 }}>
+            <div style={{ width: 72, height: 72, borderRadius: 20, background: 'linear-gradient(135deg, var(--accent), var(--accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 32px rgba(99, 102, 241, 0.35)' }}>
+              <Sparkles size={32} />
+            </div>
+            <h2 style={{ fontSize: '1.35rem', color: 'var(--text-primary)' }}>Enterprise RAG Assistant</h2>
+            <p style={{ textAlign: 'center', maxWidth: 420, fontSize: 13.5 }}>Ask questions about your uploaded documents. The AI retrieves relevant context and provides cited answers.</p>
             <button className="btn btn-primary" onClick={newSession}><Plus size={15} /> Start New Conversation</button>
           </div>
         ) : (
           <>
-            <div className="chat-messages" style={{ flex: 1, overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div className="chat-messages">
               {messages.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
-                  <Bot size={40} style={{ margin: '0 auto 12px', display: 'block', opacity: 0.4 }} />
+                <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                  <Bot size={36} style={{ margin: '0 auto 12px', display: 'block', opacity: 0.4 }} />
                   <p>Ask anything about your company documents...</p>
                   {selectedDocIds.length > 0 && (
-                    <p style={{ fontSize: 11, marginTop: 8, color: 'var(--accent-light)' }}>
-                      🔍 Searching within {selectedDocIds.length} selected document{selectedDocIds.length > 1 ? 's' : ''}
+                    <p style={{ fontSize: 11.5, marginTop: 8, color: 'var(--accent-light)' }}>
+                      Searching within {selectedDocIds.length} selected document{selectedDocIds.length > 1 ? 's' : ''}
                     </p>
                   )}
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' }}>
                     {['What are the payment terms?', 'Summarize contract risks', 'List all vendor names'].map(q => (
                       <button key={q} className="btn btn-secondary btn-sm" onClick={() => setInput(q)}>{q}</button>
                     ))}
@@ -142,16 +144,16 @@ export default function ChatPage() {
               {messages.map(msg => (
                 <div key={msg.id} className={`message ${msg.role} fade-in`}>
                   <div className={`message-avatar ${msg.role === 'assistant' ? 'msg-ai-avatar' : 'msg-user-avatar'}`}>
-                    {msg.role === 'assistant' ? '🤖' : '👤'}
+                    {msg.role === 'assistant' ? <Bot size={16} /> : <User size={16} />}
                   </div>
                   <div>
-                    <div className="message-bubble" style={{ whiteSpace: 'pre-wrap', fontSize: 14 }}>{msg.content}</div>
+                    <div className="message-bubble" style={{ whiteSpace: 'pre-wrap', fontSize: 13.5 }}>{msg.content}</div>
                     {msg.sources?.length > 0 && (
                       <div className="message-sources">
-                        <BookOpen size={12} style={{ color: 'var(--text-muted)', marginTop: 2 }} />
+                        <BookOpen size={12} style={{ color: 'var(--text-muted)' }} />
                         {msg.sources.map((s, i) => (
                           <span key={i} className="source-chip" title={`Relevance: ${(s.relevance * 100).toFixed(0)}%`}>
-                            📄 {s.filename}
+                            <FileText size={11} /> {s.filename}
                           </span>
                         ))}
                       </div>
@@ -161,8 +163,8 @@ export default function ChatPage() {
               ))}
               {sending && (
                 <div className="message assistant">
-                  <div className="message-avatar msg-ai-avatar">🤖</div>
-                  <div className="message-bubble" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <div className="message-avatar msg-ai-avatar"><Bot size={16} /></div>
+                  <div className="message-bubble" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <div className="spinner" style={{ width: 14, height: 14 }} />
                     <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Retrieving context & generating answer...</span>
                   </div>

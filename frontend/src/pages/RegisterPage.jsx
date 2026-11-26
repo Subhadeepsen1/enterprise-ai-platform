@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { Sparkles, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 
@@ -28,11 +29,14 @@ export default function RegisterPage() {
 
   return (
     <div className="login-page">
-      <div className="login-card fade-in">
+      <div className="auth-bg-grid" />
+      <div className="auth-orb auth-orb-1" />
+      <div className="auth-orb auth-orb-2" />
+      <div className="login-card">
         <div className="login-logo">
-          <div className="logo-big">🧠</div>
+          <div className="logo-big"><Sparkles size={24} /></div>
           <h1>Create Account</h1>
-          <p>Join the Enterprise AI Platform</p>
+          <p>Join the EnterpriseAI Platform</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -62,8 +66,8 @@ export default function RegisterPage() {
               onChange={update('department')} />
           </div>
           <button className="btn btn-primary w-full" type="submit" disabled={loading}
-            style={{ marginTop: 8, justifyContent: 'center', padding: '12px' }}>
-            {loading ? <><span className="spinner" style={{ width: 16, height: 16 }} /> Creating account...</> : '→  Create Account'}
+            style={{ marginTop: 8, justifyContent: 'center', padding: '11px' }}>
+            {loading ? <><span className="spinner" style={{ width: 16, height: 16 }} /> Creating account...</> : <>Create Account <ArrowRight size={15} /></>}
           </button>
         </form>
 

@@ -3,6 +3,14 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { getAnalyticsTrends, getRiskDistribution } from '../services/api'
 import { TrendingUp, ShieldAlert, BarChart3 } from 'lucide-react'
 
+const tooltipStyle = {
+  background: '#0f172a',
+  border: '1px solid rgba(255,255,255,0.1)',
+  borderRadius: 10,
+  color: '#f8fafc',
+  fontSize: 12,
+}
+
 export default function AnalyticsPage() {
   const [trends, setTrends] = useState([])
   const [riskDist, setRiskDist] = useState([])
@@ -24,7 +32,7 @@ export default function AnalyticsPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  if (loading) return <div className="loading-overlay"><div className="spinner" /></div>
+  if (loading) return <div className="loading-overlay"><div className="spinner" style={{ width: 36, height: 36 }} /></div>
 
   return (
     <div className="fade-in">
@@ -35,33 +43,33 @@ export default function AnalyticsPage() {
 
       <div className="grid-2">
         <div className="card" style={{ gridColumn: '1 / -1' }}>
-          <div className="card-header"><div className="card-title"><TrendingUp size={14} /> 12-Month Processing Volume</div></div>
-          <ResponsiveContainer width="100%" height={300}>
+          <div className="card-header"><div className="card-title"><TrendingUp size={15} style={{ color: 'var(--accent-light)' }} /> 12-Month Processing Volume</div></div>
+          <ResponsiveContainer width="100%" height={290}>
             <AreaChart data={trends}>
               <defs>
                 <linearGradient id="gradVol" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={11} />
-              <YAxis stroke="var(--text-muted)" fontSize={11} />
-              <Tooltip contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)' }} />
-              <Area type="monotone" dataKey="document_count" stroke="#3b82f6" fill="url(#gradVol)" strokeWidth={2} name="Documents Processed" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="document_count" stroke="#6366f1" fill="url(#gradVol)" strokeWidth={2} name="Documents Processed" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
         <div className="card">
-          <div className="card-header"><div className="card-title"><ShieldAlert size={14} /> Risk Distribution Profile</div></div>
+          <div className="card-header"><div className="card-title"><ShieldAlert size={15} style={{ color: 'var(--warning)' }} /> Risk Distribution Profile</div></div>
           <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={riskDist} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} />
-              <YAxis stroke="var(--text-muted)" fontSize={11} />
-              <Tooltip cursor={{ fill: 'var(--bg-surface)' }} contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)' }} />
-              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+            <BarChart data={riskDist} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+              <XAxis dataKey="name" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} contentStyle={tooltipStyle} />
+              <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                 {riskDist.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
               </Bar>
             </BarChart>
@@ -69,20 +77,20 @@ export default function AnalyticsPage() {
         </div>
 
         <div className="card">
-          <div className="card-header"><div className="card-title"><BarChart3 size={14} /> Average Risk Score Trend</div></div>
+          <div className="card-header"><div className="card-title"><BarChart3 size={15} style={{ color: 'var(--accent2)' }} /> Average Risk Score Trend</div></div>
           <ResponsiveContainer width="100%" height={250}>
             <AreaChart data={trends}>
-               <defs>
+              <defs>
                 <linearGradient id="gradRisk" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={11} />
-              <YAxis domain={[0, 100]} stroke="var(--text-muted)" fontSize={11} />
-              <Tooltip contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-primary)' }} />
-              <Area type="monotone" dataKey="avg_risk_score" stroke="#8b5cf6" fill="url(#gradRisk)" strokeWidth={2} name="Avg Risk Score" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <XAxis dataKey="month" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis domain={[0, 100]} stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area type="monotone" dataKey="avg_risk_score" stroke="#06b6d4" fill="url(#gradRisk)" strokeWidth={2} name="Avg Risk Score" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
