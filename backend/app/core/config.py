@@ -1,7 +1,7 @@
 """Application configuration using Pydantic Settings."""
 
 from functools import lru_cache
-from typing import List
+from typing import List, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator
 
@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = "your-groq-api-key"
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    ENABLE_LOCAL_EMBEDDINGS: Optional[bool] = None
 
     # Vector DB
     CHROMA_PERSIST_DIRECTORY: str = "./data/chroma_db"

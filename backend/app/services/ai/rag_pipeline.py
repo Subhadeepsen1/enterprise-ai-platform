@@ -58,12 +58,20 @@ class RAGPipeline:
             logger.warning(f"ChromaDB initialization failed: {e}. Using in-memory fallback.")
             self._collection = None
 
-        try:
-            from sentence_transformers import SentenceTransformer
-            self._embedder = SentenceTransformer(settings.EMBEDDING_MODEL)
-            logger.info(f"Embedding model loaded: {settings.EMBEDDING_MODEL}")
-        except Exception as e:
-            logger.warning(f"Embedding model failed to load: {e}")
+        enable_embeddings = settings.ENABLE_LOCAL_EMBEDDINGS
+        if enable_embeddings is None:
+            enable_embeddings = not bool(os.environ.get("RENDER"))
+
+        if enable_embeddings:
+            try:
+                from sentence_transformers import SentenceTransformer
+                self._embedder = SentenceTransformer(settings.EMBEDDING_MODEL)
+                logger.info(f"Embedding model loaded: {settings.EMBEDDING_MODEL}")
+            except Exception as e:
+                logger.warning(f"Embedding model failed to load: {e}")
+                self._embedder = None
+        else:
+            logger.info("Skipping local SentenceTransformer model (lightweight embedding mode active)")
             self._embedder = None
         
         self._initialized = True
@@ -87,13 +95,29 @@ class RAGPipeline:
         
         return chunks
 
+    def _lightweight_embed(self, text: str, dim: int = 384) -> list[float]:
+        """Deterministic, zero-RAM-overhead bag-of-words hashed embedding."""
+        import math
+        import re
+        vec = [0.0] * dim
+        tokens = re.findall(r"[a-z0-9]+", text.lower())
+        if not tokens:
+            vec[0] = 1.0
+            return vec
+        for tok in tokens:
+            digest = hashlib.md5(tok.encode("utf-8")).digest()
+            idx = int.from_bytes(digest[:4], "little") % dim
+            sign = 1.0 if (digest[4] & 1) == 0 else -1.0
+            vec[idx] += sign
+        norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+        return [v / norm for v in vec]
+
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings for a list of texts."""
         self._initialize()
         
         if self._embedder is None:
-            # Fallback: return simple hash-based pseudo-embeddings
-            return [[hash(t) % 1000 / 1000.0] * 384 for t in texts]
+            return [self._lightweight_embed(t) for t in texts]
         
         return self._embedder.encode(texts, normalize_embeddings=True).tolist()
 
@@ -153,7 +177,7 @@ class RAGPipeline:
         self._initialize()
         k = top_k or self.TOP_K
         
-        if self._collection is None or self._embedder is None:
+        if self._collection is None:
             return self._keyword_fallback(query, k)
         
         try:
