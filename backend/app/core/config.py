@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     ENABLE_LOCAL_EMBEDDINGS: Optional[bool] = None
+    ENABLE_CHROMA: Optional[bool] = None
 
     # Vector DB
     CHROMA_PERSIST_DIRECTORY: str = "./data/chroma_db"

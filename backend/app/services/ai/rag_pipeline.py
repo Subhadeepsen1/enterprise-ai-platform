@@ -26,6 +26,7 @@ class RAGPipeline:
         self._collection = None
         self._embedder = None
         self._initialized = False
+        self._local_store_path = "/tmp/enterprise_ai_vectors.json"
 
     def _initialize(self):
         """Lazy initialization of heavy ML components."""
@@ -33,29 +34,37 @@ class RAGPipeline:
             return
         
         from app.core.config import settings
-        
-        try:
-            import chromadb
-            from chromadb.config import Settings as ChromaSettings
-            
-            chroma_dir = settings.CHROMA_PERSIST_DIRECTORY
-            try:
-                os.makedirs(chroma_dir, exist_ok=True)
-            except OSError:
-                chroma_dir = "/tmp/enterprise_ai_chroma_db"
-                os.makedirs(chroma_dir, exist_ok=True)
 
-            self._client = chromadb.PersistentClient(
-                path=chroma_dir,
-                settings=ChromaSettings(anonymized_telemetry=False),
-            )
-            self._collection = self._client.get_or_create_collection(
-                name="enterprise_documents",
-                metadata={"hnsw:space": "cosine"},
-            )
-            logger.info("ChromaDB initialized successfully")
-        except Exception as e:
-            logger.warning(f"ChromaDB initialization failed: {e}. Using in-memory fallback.")
+        enable_chroma = settings.ENABLE_CHROMA
+        if enable_chroma is None:
+            enable_chroma = not bool(os.environ.get("RENDER"))
+
+        if enable_chroma:
+            try:
+                import chromadb
+                from chromadb.config import Settings as ChromaSettings
+                
+                chroma_dir = settings.CHROMA_PERSIST_DIRECTORY
+                try:
+                    os.makedirs(chroma_dir, exist_ok=True)
+                except OSError:
+                    chroma_dir = "/tmp/enterprise_ai_chroma_db"
+                    os.makedirs(chroma_dir, exist_ok=True)
+
+                self._client = chromadb.PersistentClient(
+                    path=chroma_dir,
+                    settings=ChromaSettings(anonymized_telemetry=False),
+                )
+                self._collection = self._client.get_or_create_collection(
+                    name="enterprise_documents",
+                    metadata={"hnsw:space": "cosine"},
+                )
+                logger.info("ChromaDB initialized successfully")
+            except Exception as e:
+                logger.warning(f"ChromaDB initialization failed: {e}. Using lightweight JSON store.")
+                self._collection = None
+        else:
+            logger.info("Skipping ChromaDB on Render (using lightweight JSON vector store)")
             self._collection = None
 
         enable_embeddings = settings.ENABLE_LOCAL_EMBEDDINGS
@@ -166,8 +175,46 @@ class RAGPipeline:
                 logger.info(f"Indexed {len(chunks)} chunks for document {document_id}")
             except Exception as e:
                 logger.error(f"Failed to index document {document_id}: {e}")
+        else:
+            self._save_local_chunks(document_id, ids, chunk_texts, embeddings, metadatas)
         
         return f"doc_{document_id}"
+
+    def _load_local_store(self) -> list[dict]:
+        import json
+        import tempfile
+        path = self._local_store_path
+        if not os.path.exists(path):
+            path = os.path.join(tempfile.gettempdir(), "enterprise_ai_vectors.json")
+        if not os.path.exists(path):
+            return []
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+
+    def _save_local_chunks(self, document_id: int, ids: list[str], texts: list[str], embeddings: list[list[float]], metadatas: list[dict]):
+        import json
+        import tempfile
+        records = [r for r in self._load_local_store() if r.get("document_id") != document_id]
+        for cid, text, emb, meta in zip(ids, texts, embeddings, metadatas):
+            records.append({
+                "id": cid,
+                "document_id": document_id,
+                "text": text,
+                "embedding": emb,
+                "metadata": meta,
+            })
+        path = self._local_store_path
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(records, f)
+        except OSError:
+            path = os.path.join(tempfile.gettempdir(), "enterprise_ai_vectors.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(records, f)
 
     def retrieve_context(self, query: str, top_k: int = None, document_ids: list[int] = None) -> list[dict]:
         """
@@ -178,7 +225,7 @@ class RAGPipeline:
         k = top_k or self.TOP_K
         
         if self._collection is None:
-            return self._keyword_fallback(query, k)
+            return self._local_retrieve(query, k, document_ids)
         
         try:
             query_embedding = self.embed_texts([query])[0]
@@ -211,6 +258,32 @@ class RAGPipeline:
         except Exception as e:
             logger.error(f"Vector retrieval failed: {e}")
             return self._keyword_fallback(query, k)
+
+    def _local_retrieve(self, query: str, k: int, document_ids: list[int] = None) -> list[dict]:
+        """Retrieve relevant chunks from the lightweight JSON vector store."""
+        records = self._load_local_store()
+        if document_ids:
+            doc_set = set(document_ids)
+            records = [r for r in records if r.get("document_id") in doc_set]
+        if not records:
+            return self._keyword_fallback(query, k)
+
+        q_vec = self._lightweight_embed(query)
+        scored = []
+        for r in records:
+            emb = r.get("embedding", [])
+            score = sum(a * b for a, b in zip(q_vec, emb)) if emb else 0.0
+            meta = r.get("metadata", {})
+            scored.append((score, {
+                "text": r.get("text", ""),
+                "source": meta.get("filename", "Unknown Document"),
+                "document_id": int(r.get("document_id", 0)),
+                "doc_type": meta.get("doc_type", ""),
+                "chunk_index": int(meta.get("chunk_index", 0)),
+                "relevance_score": round(max(0.0, score), 3),
+            }))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [item for _, item in scored[:k]]
 
     def _keyword_fallback(self, query: str, k: int) -> list[dict]:
         """Simple keyword-based fallback when vector search is unavailable."""
