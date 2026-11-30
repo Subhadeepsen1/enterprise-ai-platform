@@ -67,7 +67,10 @@ export default function DocumentsPage() {
       toast.success('Document processed successfully!', { id: toastId })
       loadDocs()
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Upload failed', { id: toastId })
+      const msg = err.response?.data?.detail
+        || (err.response?.status ? `Upload failed (HTTP ${err.response.status})` : err.message)
+        || 'Upload failed'
+      toast.error(msg, { id: toastId })
     } finally {
       setUploading(false)
       setUploadProgress(0)

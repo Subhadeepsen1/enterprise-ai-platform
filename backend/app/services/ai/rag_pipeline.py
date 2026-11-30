@@ -38,10 +38,15 @@ class RAGPipeline:
             import chromadb
             from chromadb.config import Settings as ChromaSettings
             
-            os.makedirs(settings.CHROMA_PERSIST_DIRECTORY, exist_ok=True)
-            
+            chroma_dir = settings.CHROMA_PERSIST_DIRECTORY
+            try:
+                os.makedirs(chroma_dir, exist_ok=True)
+            except OSError:
+                chroma_dir = "/tmp/enterprise_ai_chroma_db"
+                os.makedirs(chroma_dir, exist_ok=True)
+
             self._client = chromadb.PersistentClient(
-                path=settings.CHROMA_PERSIST_DIRECTORY,
+                path=chroma_dir,
                 settings=ChromaSettings(anonymized_telemetry=False),
             )
             self._collection = self._client.get_or_create_collection(

@@ -16,7 +16,7 @@ from app.core.security import get_current_user, require_any_role
 from app.db.database import get_db
 from app.models.document import Document, DocumentStatus, DocumentType
 from app.models.user import User
-from app.models.workflow_model import WorkflowExecution
+from app.models.workflow_model import WorkflowExecution, WorkflowStatus, ApprovalRecommendation
 from app.schemas.document import DocumentResponse, DocumentListResponse
 from app.services.document.processor import document_processor
 from app.services.ai.rag_pipeline import rag_pipeline
@@ -167,8 +167,8 @@ async def upload_document(
         
         workflow = WorkflowExecution(
             document_id=doc.id,
-            status=wf_result["workflow_status"],
-            ai_recommendation=wf_result["recommendation"],
+            status=WorkflowStatus(wf_result["workflow_status"]),
+            ai_recommendation=ApprovalRecommendation(wf_result["recommendation"]),
             risk_score=risk_data["risk_score"],
             confidence=wf_result["confidence"],
             missing_fields=missing_fields,
@@ -179,7 +179,7 @@ async def upload_document(
         
     except Exception as e:
         logger.error(f"Document processing failed: {e}")
-        doc.status = DocumentStatus.FAILED
+        await db.rollback()
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Document processing failed: {str(e)}",
