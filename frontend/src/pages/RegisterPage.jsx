@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Sparkles, ArrowRight } from 'lucide-react'
+import { Layers, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 
@@ -30,13 +30,11 @@ export default function RegisterPage() {
   return (
     <div className="login-page">
       <div className="auth-bg-grid" />
-      <div className="auth-orb auth-orb-1" />
-      <div className="auth-orb auth-orb-2" />
       <div className="login-card">
         <div className="login-logo">
-          <div className="logo-big"><Sparkles size={24} /></div>
+          <div className="logo-big"><Layers size={22} /></div>
           <h1>Create Account</h1>
-          <p>Join the EnterpriseAI Platform</p>
+          <p>Set up your workspace profile</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -66,14 +64,14 @@ export default function RegisterPage() {
               onChange={update('department')} />
           </div>
           <button className="btn btn-primary w-full" type="submit" disabled={loading}
-            style={{ marginTop: 8, justifyContent: 'center', padding: '11px' }}>
+            style={{ marginTop: 6, justifyContent: 'center', padding: '10px' }}>
             {loading ? <><span className="spinner" style={{ width: 16, height: 16 }} /> Creating account...</> : <>Create Account <ArrowRight size={15} /></>}
           </button>
         </form>
 
-        <p style={{ textAlign: 'center', marginTop: 20, fontSize: 13 }}>
+        <p style={{ textAlign: 'center', marginTop: 18, fontSize: 13 }}>
           Already have an account?{' '}
-          <Link to="/login" style={{ color: 'var(--accent-light)', fontWeight: 600 }}>Sign In</Link>
+          <Link to="/login" style={{ color: 'var(--accent-light)', fontWeight: 500 }}>Sign In</Link>
         </p>
       </div>
     </div>

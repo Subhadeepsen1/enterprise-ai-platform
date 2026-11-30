@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { getAnalyticsOverview, getAnalyticsTrends, getRecentActivity } from '../services/api'
 
-const DOC_TYPE_COLORS = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6']
+const DOC_TYPE_COLORS = ['#3b82f6', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6']
 
 function getRiskBadge(level) {
   const map = { low: 'badge-green', medium: 'badge-amber', high: 'badge-red', critical: 'badge-red' }
@@ -28,10 +28,10 @@ function getDocIcon(type) {
 }
 
 const tooltipStyle = {
-  background: '#0f172a',
-  border: '1px solid rgba(255,255,255,0.1)',
-  borderRadius: 10,
-  color: '#f8fafc',
+  background: '#141418',
+  border: '1px solid #27272a',
+  borderRadius: 8,
+  color: '#fafafa',
   fontSize: 12,
 }
 
@@ -62,8 +62,8 @@ export default function DashboardPage() {
   return (
     <div className="fade-in">
       <div className="page-header">
-        <h1>Intelligence Dashboard</h1>
-        <p>Real-time overview of document processing, workflow status, and AI insights</p>
+        <h1>Dashboard</h1>
+        <p>Overview of document processing, workflow approvals, and risk metrics</p>
       </div>
 
       {/* KPI Stats */}

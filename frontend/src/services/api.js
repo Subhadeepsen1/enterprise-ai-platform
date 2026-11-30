@@ -36,8 +36,9 @@ export const uploadDocument = (file, onProgress) => {
   const form = new FormData()
   form.append('file', file)
   return api.post('/documents/upload', form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    onUploadProgress: e => onProgress?.(Math.round((e.loaded / e.total) * 100)),
+    onUploadProgress: e => {
+      if (e.total) onProgress?.(Math.round((e.loaded / e.total) * 100))
+    },
   })
 }
 export const listDocuments = (params) => api.get('/documents/', { params })

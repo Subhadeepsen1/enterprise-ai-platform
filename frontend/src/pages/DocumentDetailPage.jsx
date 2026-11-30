@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, Shield, AlertTriangle, CheckCircle, XCircle,
-  Sparkles, Tags, Zap, Calendar, DollarSign
+  FileText, Tags, Zap, Calendar, DollarSign
 } from 'lucide-react'
 import { getDocument, getWorkflowByDoc, updateWorkflow } from '../services/api'
 import { useAuthStore } from '../store/authStore'
@@ -62,7 +62,7 @@ export default function DocumentDetailPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* AI Summary */}
           <div className="card">
-            <div className="card-header"><div className="card-title"><Sparkles size={15} style={{ color: 'var(--accent-light)' }} /> AI Summary</div></div>
+            <div className="card-header"><div className="card-title"><FileText size={15} style={{ color: 'var(--accent-light)' }} /> Document Summary</div></div>
             <p style={{ fontSize: 13.5, lineHeight: 1.75 }}>{doc.summary || 'Processing...'}</p>
             <div className="divider" />
             <div className="flex gap-6">

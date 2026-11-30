@@ -32,6 +32,13 @@ ALLOWED_MIME_TYPES = {
     "text/plain",
 }
 
+EXTENSION_TO_MIME = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".doc": "application/msword",
+    ".txt": "text/plain",
+}
+
 
 @router.post("/upload", response_model=DocumentResponse, summary="Upload & Process Document")
 async def upload_document(
@@ -53,12 +60,17 @@ async def upload_document(
     6. Vector indexing for RAG
     7. Workflow creation
     """
-    # Validate file type
-    if file.content_type not in ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail=f"File type '{file.content_type}' not supported. Use PDF, DOCX, or TXT.",
-        )
+    # Validate file type (with extension fallback if browser sends octet-stream)
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    content_type = file.content_type
+    if content_type not in ALLOWED_MIME_TYPES:
+        if ext in EXTENSION_TO_MIME:
+            content_type = EXTENSION_TO_MIME[ext]
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File type '{file.content_type}' not supported. Use PDF, DOCX, or TXT.",
+            )
     
     # Read and validate file size
     content = await file.read()
@@ -68,10 +80,16 @@ async def upload_document(
             detail=f"File size exceeds {settings.MAX_FILE_SIZE_MB}MB limit",
         )
     
-    # Save file
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    # Save file (fall back to /tmp/uploads if configured dir is not writable)
+    upload_dir = settings.UPLOAD_DIR
+    try:
+        os.makedirs(upload_dir, exist_ok=True)
+    except OSError:
+        upload_dir = os.path.join("/tmp", "enterprise_ai_uploads")
+        os.makedirs(upload_dir, exist_ok=True)
+
     unique_filename = f"{uuid.uuid4().hex}_{file.filename}"
-    file_path = os.path.join(settings.UPLOAD_DIR, unique_filename)
+    file_path = os.path.join(upload_dir, unique_filename)
     
     with open(file_path, "wb") as f:
         f.write(content)
@@ -82,7 +100,7 @@ async def upload_document(
         original_filename=file.filename,
         file_path=file_path,
         file_size=len(content),
-        mime_type=file.content_type,
+        mime_type=content_type,
         status=DocumentStatus.PROCESSING,
         uploaded_by=current_user.id,
     )
@@ -93,7 +111,7 @@ async def upload_document(
         # === AI Processing Pipeline ===
         
         # 1. Extract text
-        raw_text = document_processor.extract_text_from_file(file_path, file.content_type)
+        raw_text = document_processor.extract_text_from_file(file_path, content_type)
         cleaned_text = document_processor.clean_text(raw_text)
         
         # 2. Classify document

@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import {
   Search, Trash2, Eye, RefreshCw, UploadCloud, FolderOpen,
   FileText, Receipt, ScrollText, BarChart3, ClipboardList,
-  ShoppingCart, Sparkles, ShieldAlert, Database, GitBranch, Loader2
+  ShoppingCart, ShieldAlert, Database, GitBranch, Loader2, Tag, Plus
 } from 'lucide-react'
 import { listDocuments, uploadDocument, deleteDocument } from '../services/api'
 import { format } from 'date-fns'
@@ -27,10 +27,10 @@ function getDocIcon(type) {
 const PIPELINE_STEPS = [
   { label: 'Upload', Icon: UploadCloud },
   { label: 'Extract Text', Icon: FileText },
-  { label: 'Classify', Icon: Sparkles },
+  { label: 'Classify', Icon: Tag },
   { label: 'Entities', Icon: Search },
-  { label: 'Risk Analysis', Icon: ShieldAlert },
-  { label: 'Vector Index', Icon: Database },
+  { label: 'Risk Check', Icon: ShieldAlert },
+  { label: 'Index', Icon: Database },
   { label: 'Workflow', Icon: GitBranch },
 ]
 
@@ -74,9 +74,23 @@ export default function DocumentsPage() {
     }
   }, [loadDocs])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop, accept: { 'application/pdf': [], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [], 'text/plain': [] },
-    maxFiles: 1, disabled: uploading,
+  const onDropRejected = useCallback((rejections) => {
+    const err = rejections?.[0]?.errors?.[0]
+    toast.error(err?.message || 'Unsupported file. Please upload a PDF, DOCX, or TXT file.')
+  }, [])
+
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    onDrop,
+    onDropRejected,
+    accept: {
+      'application/pdf': ['.pdf'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+      'application/msword': ['.doc'],
+      'text/plain': ['.txt'],
+    },
+    maxFiles: 1,
+    maxSize: 50 * 1024 * 1024,
+    disabled: uploading,
   })
 
   const handleDelete = async (id, name, e) => {
@@ -93,33 +107,38 @@ export default function DocumentsPage() {
 
   return (
     <div className="fade-in">
-      <div className="page-header flex items-center justify-between">
+      <div className="page-header flex items-center justify-between gap-4">
         <div>
-          <h1>Document Processing</h1>
-          <p>Upload, classify, and extract insights from business documents using AI</p>
+          <h1>Documents</h1>
+          <p>Upload, classify, and review extracted fields from business documents</p>
         </div>
-        <span className="badge badge-blue">{total} Total Documents</span>
+        <div className="flex items-center gap-3">
+          <span className="badge badge-gray">{total} Total</span>
+          <button type="button" id="btn-upload-doc" className="btn btn-primary" onClick={open} disabled={uploading}>
+            <Plus size={15} /> Upload Document
+          </button>
+        </div>
       </div>
 
       {/* Dropzone */}
       <div {...getRootProps()} className={`dropzone mb-6 ${isDragActive || uploading ? 'active' : ''}`}>
         <input {...getInputProps()} id="file-upload-input" />
         <div className="dz-icon">
-          {uploading ? <Loader2 size={24} className="spinner" style={{ border: 'none' }} /> : isDragActive ? <FolderOpen size={24} /> : <UploadCloud size={24} />}
+          {uploading ? <Loader2 size={22} className="spinner" style={{ border: 'none' }} /> : isDragActive ? <FolderOpen size={22} /> : <UploadCloud size={22} />}
         </div>
         {uploading ? (
           <>
             <h3>Processing Document...</h3>
-            <p>AI pipeline: Extract → Classify → Analyze → Index</p>
-            <div style={{ width: '55%', maxWidth: 360, margin: '16px auto 0', height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 99, overflow: 'hidden' }}>
-              <div style={{ width: `${uploadProgress}%`, height: '100%', background: 'linear-gradient(90deg, var(--accent), var(--accent2))', borderRadius: 99, transition: 'width 0.3s ease' }} />
+            <p>Extracting text, classifying type, and indexing for search</p>
+            <div style={{ width: '55%', maxWidth: 360, margin: '16px auto 0', height: 6, background: '#27272a', borderRadius: 99, overflow: 'hidden' }}>
+              <div style={{ width: `${uploadProgress}%`, height: '100%', background: 'var(--accent)', borderRadius: 99, transition: 'width 0.3s ease' }} />
             </div>
             <p style={{ marginTop: 8 }}>{uploadProgress}%</p>
           </>
         ) : (
           <>
-            <h3>Drop document here, or click to upload</h3>
-            <p>Supports PDF, DOCX, TXT · Max 50MB · AI-powered processing</p>
+            <h3>Drop a file here, or click to browse</h3>
+            <p>Supports PDF, DOCX, and TXT up to 50 MB</p>
           </>
         )}
       </div>
@@ -128,7 +147,7 @@ export default function DocumentsPage() {
       <div className="pipeline-steps mb-6">
         {PIPELINE_STEPS.map(({ label, Icon }, i) => (
           <div key={i} className="pipeline-step">
-            <Icon size={12} style={{ color: 'var(--accent-light)' }} />
+            <Icon size={12} style={{ color: 'var(--text-muted)' }} />
             {label}
           </div>
         ))}
@@ -164,12 +183,12 @@ export default function DocumentsPage() {
             {loading ? (
               <tr><td colSpan={7} style={{ textAlign: 'center', padding: 40 }}><div className="spinner" style={{ margin: '0 auto' }} /></td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={7}><div className="empty-state"><div className="empty-icon"><FileText size={36} /></div><p>No documents found. Upload one above!</p></div></td></tr>
+              <tr><td colSpan={7}><div className="empty-state"><div className="empty-icon"><FileText size={34} /></div><p>No documents found. Upload one above.</p></div></td></tr>
             ) : filtered.map(doc => (
               <tr key={doc.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/documents/${doc.id}`)}>
                 <td>
                   <div className="flex items-center gap-3">
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(99,102,241,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(37,99,235,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       {getDocIcon(doc.document_type)}
                     </div>
                     <div>

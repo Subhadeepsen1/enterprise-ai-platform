@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import {
   LayoutDashboard, FileText, GitBranch, MessageSquare,
-  BarChart3, Users, LogOut, Sparkles, Menu, X
+  BarChart3, Users, LogOut, Layers, Menu, X
 } from 'lucide-react'
 
 const navItems = [
@@ -13,10 +13,10 @@ const navItems = [
   { section: 'Operations' },
   { path: '/documents', label: 'Documents', icon: FileText },
   { path: '/workflow', label: 'Workflows', icon: GitBranch },
-  { section: 'Intelligence' },
-  { path: '/chat', label: 'AI Assistant', icon: MessageSquare },
+  { section: 'Knowledge' },
+  { path: '/chat', label: 'Assistant', icon: MessageSquare },
   { section: 'Administration', adminOnly: true },
-  { path: '/users', label: 'User Management', icon: Users, adminOnly: true },
+  { path: '/users', label: 'Users', icon: Users, adminOnly: true },
 ]
 
 export default function Layout() {
@@ -39,10 +39,10 @@ export default function Layout() {
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
-          <div className="logo-icon"><Sparkles size={18} /></div>
+          <div className="logo-icon"><Layers size={16} /></div>
           <div style={{ flex: 1 }}>
             <div className="logo-text">EnterpriseAI</div>
-            <div className="logo-sub">Workflow Intelligence</div>
+            <div className="logo-sub">Document &amp; Workflow</div>
           </div>
           <button className="mobile-menu-btn" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
             <X size={16} />
@@ -91,8 +91,8 @@ export default function Layout() {
           <span className="header-title">{currentPage}</span>
           <div className="header-right">
             <span className="header-badge badge-success">
-              <span className="pulse-dot" />
-              Operational
+              <span className="status-dot" />
+              Online
             </span>
             <span className="badge badge-blue">{user?.department || user?.role}</span>
           </div>

@@ -4,10 +4,10 @@ import { getAnalyticsTrends, getRiskDistribution } from '../services/api'
 import { TrendingUp, ShieldAlert, BarChart3 } from 'lucide-react'
 
 const tooltipStyle = {
-  background: '#0f172a',
-  border: '1px solid rgba(255,255,255,0.1)',
-  borderRadius: 10,
-  color: '#f8fafc',
+  background: '#141418',
+  border: '1px solid #27272a',
+  borderRadius: 8,
+  color: '#fafafa',
   fontSize: 12,
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import toast from 'react-hot-toast'
-import { Send, Plus, MessageSquare, Bot, User, BookOpen, Filter, Sparkles, FileText } from 'lucide-react'
+import { Send, Plus, MessageSquare, Bot, User, BookOpen, Filter, FileText } from 'lucide-react'
 import { createChatSession, listChatSessions, sendMessage, getMessages, listDocuments } from '../services/api'
 
 export default function ChatPage() {
@@ -114,12 +114,12 @@ export default function ChatPage() {
       {/* Chat main */}
       <div className="chat-main">
         {!activeSession ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, color: 'var(--text-muted)', padding: 24 }}>
-            <div style={{ width: 72, height: 72, borderRadius: 20, background: 'linear-gradient(135deg, var(--accent), var(--accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 8px 32px rgba(99, 102, 241, 0.35)' }}>
-              <Sparkles size={32} />
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 14, color: 'var(--text-muted)', padding: 24 }}>
+            <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--bg-card)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-light)' }}>
+              <MessageSquare size={26} />
             </div>
-            <h2 style={{ fontSize: '1.35rem', color: 'var(--text-primary)' }}>Enterprise RAG Assistant</h2>
-            <p style={{ textAlign: 'center', maxWidth: 420, fontSize: 13.5 }}>Ask questions about your uploaded documents. The AI retrieves relevant context and provides cited answers.</p>
+            <h2 style={{ fontSize: '1.25rem', color: 'var(--text-primary)' }}>Document Knowledge Assistant</h2>
+            <p style={{ textAlign: 'center', maxWidth: 400, fontSize: 13.5 }}>Ask questions across your uploaded documents and get answers with source citations.</p>
             <button className="btn btn-primary" onClick={newSession}><Plus size={15} /> Start New Conversation</button>
           </div>
         ) : (
